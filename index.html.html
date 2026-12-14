@@ -1,0 +1,328 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanzas Quincenales | Control e Inversión</title>
+  <!-- Tailwind CSS para diseño responsivo móvil y escritorio -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Ajustes suaves para barra de desplazamiento y controles táctiles */
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-20 md:pb-10">
+
+  <!-- Barra de navegación superior -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold shadow-sm">
+          $
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">Bitácora Quincenal</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400" id="headerPeriodLabel">Ciclo días 12 y 27</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Botón de cambio de tema claro/oscuro -->
+        <button id="themeToggleBtn" type="button" aria-label="Cambiar tema"
+          class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pestañas de navegación (Móvil y PC) -->
+    <nav class="max-w-6xl mx-auto px-4 flex gap-2 overflow-x-auto pb-2.5">
+      <button type="button" data-tab="dashboard"
+        class="tab-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white shadow-sm whitespace-nowrap transition">
+        1. Control Quincenal
+      </button>
+      <button type="button" data-tab="inversion"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap transition">
+        2. Meta e Inversión (FIBRAs)
+      </button>
+      <button type="button" data-tab="respaldo"
+        class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 whitespace-nowrap transition">
+        3. Sincronizar / Respaldo
+      </button>
+    </nav>
+  </header>
+
+  <!-- Notificación flotante (Toast) -->
+  <div id="toastBanner"
+    class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 hidden transform transition-all duration-300">
+    <div id="toastBox" class="p-4 rounded-2xl shadow-lg border bg-slate-900 text-white border-slate-700 flex items-center justify-between gap-3 text-sm font-medium">
+      <span id="toastMessage">Acción completada</span>
+      <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white font-bold">✕</button>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: CONTROL QUINCENAL Y BITÁCORA                   -->
+    <!-- ========================================================= -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+
+      <!-- Barra superior de configuración rápida de fecha y quincena -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label for="referenceDateInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400">Fecha de referencia</label>
+            <input type="date" id="referenceDateInput"
+              class="mt-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="quincenaIncomeInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400">Ingreso quincenal ($)</label>
+            <input type="number" id="quincenaIncomeInput" min="500" step="100"
+              class="mt-1 w-32 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <!-- Botón de acción anti-impulso del día 1 -->
+        <button type="button" id="quickLockSavingsBtn"
+          class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+          <span>🔒 Apartar Ahorro + Inversión ($1,750)</span>
+        </button>
+      </div>
+
+      <!-- Tarjetas de KPIs Principales -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Saldo Disponible Quincena -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Disponible Quincena</span>
+            <span class="px-2 py-0.5 text-xs font-semibold rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">Efectivo/Débito</span>
+          </div>
+          <p id="kpiAvailableBalance" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">$5,000.00</p>
+          <p id="kpiSpentSummary" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Gastado/Apartado: $0.00 de $5,000.00</p>
+        </div>
+
+        <!-- KPI 2: Presupuesto Diario Sugerido -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tope Diario Restante</span>
+            <span id="kpiDaysLeftBadge" class="px-2 py-0.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">15 días</span>
+          </div>
+          <p id="kpiDailyBudget" class="mt-2 text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-blue-400">$333.33</p>
+          <p id="kpiNextPaydayText" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Próximo pago: día 27</p>
+        </div>
+
+        <!-- KPI 3: Semáforo de Ritmo de Consumo -->
+        <div id="kpiTrafficCard" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Semáforo de Ritmo</span>
+            <span id="kpiTrafficBadge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">ÓPTIMO</span>
+          </div>
+          <p id="kpiTrafficTitle" class="mt-2 text-lg font-bold text-emerald-600 dark:text-emerald-400">Ritmo Saludable</p>
+          <p id="kpiTrafficDetail" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0% gastado vs 7% de quincena</p>
+        </div>
+
+        <!-- KPI 4: Vales Edenred Independientes -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Vales Edenred</span>
+            <button type="button" id="editEdenredBtn" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">
+              Ajustar saldo
+            </button>
+          </div>
+          <p id="kpiEdenredBalance" class="mt-2 text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400">$1,200.00</p>
+          <p id="kpiEdenredSpent" class="mt-1 text-xs text-slate-500 dark:text-slate-400">No afecta tus $5,000 de quincena</p>
+          <!-- Editor inline de saldo inicial Edenred -->
+          <div id="edenredEditorBox" class="hidden mt-2 flex items-center gap-2">
+            <input type="number" id="edenredInitialInput" min="0" step="50"
+              class="w-full px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold" />
+            <button type="button" id="saveEdenredBtn" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-semibold">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid de 2 columnas en PC: Izquierda = Formulario + Categorías, Derecha = Bitácora -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Columna Izquierda (7 columnas en escritorio) -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- Formulario de Registro Rápido -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h2 class="text-base font-bold mb-4 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+              Registrar Movimiento Rápido
+            </h2>
+
+            <form id="expenseForm" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="txDate" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Fecha</label>
+                  <input type="date" id="txDate" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label for="txAmount" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Monto (MXN)</label>
+                  <input type="number" id="txAmount" required min="1" step="0.01" placeholder="Ej. 150.00"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+
+              <div>
+                <label for="txConcept" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Concepto / Descripción</label>
+                <input type="text" id="txConcept" required placeholder="Ej. Pasajes UAM, Comida con novia, FIBRA Monterrey..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="txCategory" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Categoría</label>
+                  <select id="txCategory"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="basicos">1. Básicos y Transporte (30%)</option>
+                    <option value="ahorro">2. Ahorro Personal Intocable (20%)</option>
+                    <option value="inversion">3. Inversión / Dividendos (15%)</option>
+                    <option value="pareja">4. Fondo Pareja y Fechas (15%)</option>
+                    <option value="gustos">5. Gustos Personales y Ocio (10%)</option>
+                    <option value="imprevistos">6. Imprevistos / UAM / Mascotas (10%)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="txMethod" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Medio de Pago</label>
+                  <select id="txMethod"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="Debito">Tarjeta de Débito / Transferencia</option>
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Vales Edenred">Vales Edenred (Despensa)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                  <input type="checkbox" id="txImpulsive"
+                    class="w-5 h-5 rounded-md border-slate-300 text-rose-600 focus:ring-rose-500" />
+                  <span class="text-sm font-medium text-slate-700 dark:text-slate-300">¿Fue un gasto impulsivo / no planeado?</span>
+                </label>
+
+                <button type="submit"
+                  class="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition">
+                  + Guardar Movimiento
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Distribución Base Cero por Categorías -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-bold">Presupuesto Base Cero (Quincena)</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Cada peso tiene tarea antes de gastarse</p>
+              </div>
+              <span id="impulsiveTotalBadge" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
+                Impulsivos: $0
+              </span>
+            </div>
+
+            <div id="categoriesContainer" class="space-y-4">
+              <!-- Renderizado dinámico de las 6 categorías -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Columna Derecha: Historial de Bitácora (5 columnas en escritorio) -->
+        <div class="lg:col-span-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-full">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold">Historial de Movimientos</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400" id="txCountLabel">0 registros en esta quincena</p>
+              </div>
+
+              <select id="filterCategorySelect"
+                class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium">
+                <option value="all">Todas las categorías</option>
+                <option value="basicos">Básicos y Transporte</option>
+                <option value="ahorro">Ahorro Personal</option>
+                <option value="inversion">Inversión / Dividendos</option>
+                <option value="pareja">Fondo Pareja</option>
+                <option value="gustos">Gustos y Ocio</option>
+                <option value="imprevistos">Imprevistos / UAM / Mascotas</option>
+                <option value="edenred">Solo Vales Edenred</option>
+                <option value="impulsive">Solo Gastos Impulsivos</option>
+              </select>
+            </div>
+
+            <!-- Lista de transacciones -->
+            <div id="transactionsList" class="space-y-2.5 max-h-[620px] overflow-y-auto pr-1">
+              <!-- Renderizado dinámico -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: META CRECIENTE E INVERSIÓN (FIBRAs / DIVIDENDOS) -->
+    <!-- ========================================================= -->
+    <section id="tab-inversion" class="tab-panel hidden space-y-6">
+
+      <!-- Resumen real acumulado desde la bitácora -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ahorro Personal Registrado</span>
+          <p id="realSavingsTotal" class="mt-2 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">$0.00</p>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Meta: $1,000 por quincena ($2,000/mes)</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Capital Invertido Registrado</span>
+          <p id="realInvestTotal" class="mt-2 text-2xl font-extrabold text-blue-600 dark:text-blue-400">$0.00</p>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Meta: $750 por quincena ($1,500/mes)</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Patrimonio Total Acumulado</span>
+          <p id="realWealthTotal" class="mt-2 text-2xl font-extrabold text-purple-600 dark:text-purple-400">$0.00</p>
+          <button type="button" id="syncRealToSimBtn" class="mt-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            Usar este monto como capital inicial ↓
+          </button>
+        </div>
+      </div>
+
+      <!-- Simulador Interactivo de Interés Compuesto y Dividendos Mensuales -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-</html>
